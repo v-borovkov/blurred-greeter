@@ -21,7 +21,7 @@ SRCS := src/main.c \
 
 OBJS := $(SRCS:src/%.c=build/%.o)
 
-.PHONY: all install uninstall clean
+.PHONY: all sanitize test install uninstall clean
 
 all: $(TARGET)
 
@@ -41,4 +41,20 @@ uninstall:
 	rm -f $(DESTDIR)$(DATADIR)/greeter.css
 
 clean:
-	rm -rf build $(TARGET)
+	rm -rf build $(TARGET) $(TEST_TARGET)
+
+TEST_TARGET := test_greeter
+TEST_SRCS := tests/test_main.c src/greeter_ui.c src/greetd_ipc.c src/squircle.c src/blurred_theme.c
+
+$(TEST_TARGET): $(TEST_SRCS) src/greeter.h src/blurred_theme.h
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(PKG_CFLAGS) -o $@ $(TEST_SRCS) $(PKG_LIBS)
+
+sanitize:
+	$(MAKE) CFLAGS="-O1 -g -std=c17 -Wall -Wextra -fsanitize=address,undefined -fno-omit-frame-pointer" LDFLAGS="-fsanitize=address,undefined" clean $(TARGET) $(TEST_TARGET)
+
+test: $(TEST_TARGET)
+	@if command -v xvfb-run >/dev/null 2>&1; then \
+		GTK_A11Y=none LSAN_OPTIONS=suppressions=tests/lsan.supp G_SLICE=always-malloc xvfb-run -a ./$(TEST_TARGET) --verbose; \
+	else \
+		GTK_A11Y=none LSAN_OPTIONS=suppressions=tests/lsan.supp G_SLICE=always-malloc ./$(TEST_TARGET) --verbose; \
+	fi
