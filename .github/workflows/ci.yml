@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint-and-sanitize:
+    name: Static Analysis & ASan/UBSan Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build & test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config cppcheck \
+            libgtk-4-dev libgtk4-layer-shell-dev libglib2.0-dev \
+            xvfb xauth fonts-dejavu-core
+
+      - name: Run cppcheck
+        run: |
+          cppcheck --enable=warning,style,performance,portability \
+            --std=c17 --error-exitcode=1 \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            src/ tests/
+
+      - name: Build & run ASan/UBSan test suite
+        run: |
+          make sanitize
+          make test
