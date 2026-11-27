@@ -1,0 +1,7 @@
+build/
+*.o
+*.so
+blurred_panel
+blurred_viewer
+blurred_greeter
+blurred_settings
