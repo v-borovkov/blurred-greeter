@@ -39,10 +39,10 @@ jobs:
         run: |
           cppcheck --enable=warning,style,performance,portability \
             --std=c17 --error-exitcode=1 \
-            -D'g_assert_cmpstr(s1,cmp,s2)=' \
-            -D'g_assert_cmpint(n1,cmp,n2)=' \
-            -D'g_assert_cmpuint(n1,cmp,n2)=' \
-            -D'g_assert_cmpfloat(n1,cmp,n2)=' \
+            -D'g_assert_cmpstr(s1,cmp,s2)=((void)(s1),(void)(s2))' \
+            -D'g_assert_cmpint(n1,cmp,n2)=((void)(n1),(void)(n2))' \
+            -D'g_assert_cmpuint(n1,cmp,n2)=((void)(n1),(void)(n2))' \
+            -D'g_assert_cmpfloat(n1,cmp,n2)=((void)(n1),(void)(n2))' \
             -D'g_assert_cmpfloat_with_epsilon(n1,n2,eps)=' \
             --suppress=missingIncludeSystem \
             --suppress=unusedFunction \
