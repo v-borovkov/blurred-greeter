@@ -18,13 +18,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential pkg-config cppcheck \
-            libgtk-4-dev libgtk4-layer-shell-dev libglib2.0-dev \
+            libgtk-4-dev libglib2.0-dev \
             xvfb xauth fonts-dejavu-core
+
+      - name: Build & install gtk4-layer-shell from source
+        run: |
+          sudo apt-get install -y --no-install-recommends git meson ninja-build libwayland-dev wayland-protocols
+          git clone --depth 1 https://github.com /tmp/gtk4-layer-shell
+          meson setup /tmp/gtk4-layer-shell/build /tmp/gtk4-layer-shell --prefix=/usr -Ddocs=false -Dtests=false -Dintrospection=false
+          ninja -C /tmp/gtk4-layer-shell/build
+          sudo ninja -C /tmp/gtk4-layer-shell/build install
+          sudo ldconfig
 
       - name: Run cppcheck
         run: |
           cppcheck --enable=warning,style,performance,portability \
             --std=c17 --error-exitcode=1 \
+            -D'g_assert_cmpstr(s1,cmp,s2)=' \
+            -D'g_assert_cmpint(n1,cmp,n2)=' \
+            -D'g_assert_cmpuint(n1,cmp,n2)=' \
+            -D'g_assert_cmpfloat(n1,cmp,n2)=' \
+            -D'g_assert_cmpfloat_with_epsilon(n1,n2,eps)=' \
             --suppress=missingIncludeSystem \
             --suppress=unusedFunction \
             src/ tests/
