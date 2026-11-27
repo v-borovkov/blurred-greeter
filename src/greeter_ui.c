@@ -1,3 +1,4 @@
+#include <gdk/wayland/gdkwayland.h>
 #include "greeter.h"
 #include <unistd.h>
 #include <gtk4-layer-shell.h>
